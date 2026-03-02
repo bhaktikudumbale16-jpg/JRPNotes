@@ -80,7 +80,7 @@ const DepartmentBCA = () => {
 
   return (
     <DepartmentCard
-      title="BCA Department"
+      title="BCA Course"
       subtitle="Bachelor of Computer Applications"
       semesters={semesters}
     />
@@ -166,7 +166,7 @@ const BscClsDepartment = () => {
 
   return (
     <DepartmentCard
-      title="BSC CLS Department"
+      title="BSC CLS Course"
       subtitle="Bachelor of Science in Clinical Laboratory Science"
       semesters={semesters}
     />
@@ -252,7 +252,7 @@ const MicrobiologyDepartment = () => {
 
   return (
     <DepartmentCard
-      title="Microbiology Department"
+      title="Microbiology Course"
       subtitle="Bachelor of Science in Microbiology"
       semesters={semesters}
     />
@@ -338,7 +338,7 @@ const FashionDesignDepartment = () => {
 
   return (
     <DepartmentCard
-      title="Fashion Design Department"
+      title="Fashion Design Course"
       subtitle="Bachelor of Fashion Design"
       semesters={semesters}
     />
@@ -400,12 +400,99 @@ const MscCsDepartment = () => {
 
   return (
     <DepartmentCard
-      title="MSC CS Department"
+      title="MSC CS Course"
       subtitle="Master of Science in Computer Science"
       semesters={semesters}
     />
   );
 };
+// ---------------------- COMPONENT 6: BCS ---------------------- 
+const BCSDepartment = () => {
+  const semesters = [
+    { 
+      id: 1, 
+      name: "First Semester", 
+      code: "SEM I",
+      subjects: [
+        { name: "Fundamentals of Computer", pdfUrl: "/pdfs/bcs/sem1/fundamentals-of-computer.pdf" },
+        { name: "Programming in C", pdfUrl: "/pdfs/bcs/sem1/programming-in-c.pdf" },
+        { name: "Mathematics-I", pdfUrl: "/pdfs/bcs/sem1/mathematics-1.pdf" },
+        { name: "English Communication", pdfUrl: "/pdfs/bcs/sem1/english-communication.pdf" },
+        { name: "Environmental Studies", pdfUrl: "/pdfs/bcs/sem1/environmental-studies.pdf" }
+      ]
+    },
+    { 
+      id: 2, 
+      name: "Second Semester", 
+      code: "SEM II",
+      subjects: [
+        { name: "Data Structures", pdfUrl: "/pdfs/bcs/sem2/data-structures.pdf" },
+        { name: "Database Management System", pdfUrl: "/pdfs/bcs/sem2/dbms.pdf" },
+        { name: "Mathematics-II", pdfUrl: "/pdfs/bcs/sem2/mathematics-2.pdf" },
+        { name: "Operating Systems", pdfUrl: "/pdfs/bcs/sem2/operating-systems.pdf" },
+        { name: "Web Technologies", pdfUrl: "/pdfs/bcs/sem2/web-technologies.pdf" }
+      ]
+    },
+    { 
+      id: 3, 
+      name: "Third Semester", 
+      code: "SEM III",
+      subjects: [
+        { name: "Object Oriented Programming", pdfUrl: "/pdfs/bcs/sem3/oop.pdf" },
+        { name: "Software Engineering", pdfUrl: "/pdfs/bcs/sem3/software-engineering.pdf" },
+        { name: "Computer Networks", pdfUrl: "/pdfs/bcs/sem3/computer-networks.pdf" },
+        { name: "Discrete Mathematics", pdfUrl: "/pdfs/bcs/sem3/discrete-mathematics.pdf" },
+        { name: "Java Programming", pdfUrl: "/pdfs/bcs/sem3/java-programming.pdf" }
+      ]
+    },
+    { 
+      id: 4, 
+      name: "Fourth Semester", 
+      code: "SEM IV",
+      subjects: [
+        { name: "Advanced Java", pdfUrl: "/pdfs/bcs/sem4/advanced-java.pdf" },
+        { name: "Python Programming", pdfUrl: "/pdfs/bcs/sem4/python-programming.pdf" },
+        { name: "Computer Graphics", pdfUrl: "/pdfs/bcs/sem4/computer-graphics.pdf" },
+        { name: "Theory of Computation", pdfUrl: "/pdfs/bcs/sem4/theory-of-computation.pdf" },
+        { name: "Mobile Application Development", pdfUrl: "/pdfs/bcs/sem4/mobile-app-dev.pdf" }
+      ]
+    },
+    { 
+      id: 5, 
+      name: "Fifth Semester", 
+      code: "SEM V",
+      subjects: [
+        { name: "Artificial Intelligence", pdfUrl: "/pdfs/bcs/sem5/artificial-intelligence.pdf" },
+        { name: "Cloud Computing", pdfUrl: "/pdfs/bcs/sem5/cloud-computing.pdf" },
+        { name: "Information Security", pdfUrl: "/pdfs/bcs/sem5/information-security.pdf" },
+        { name: "Machine Learning", pdfUrl: "/pdfs/bcs/sem5/machine-learning.pdf" },
+        { name: "Elective-I", pdfUrl: "/pdfs/bcs/sem5/elective-1.pdf" }
+      ]
+    },
+    { 
+      id: 6, 
+      name: "Sixth Semester", 
+      code: "SEM VI",
+      subjects: [
+        { name: "Big Data Analytics", pdfUrl: "/pdfs/bcs/sem6/big-data-analytics.pdf" },
+        { name: "IoT and Applications", pdfUrl: "/pdfs/bcs/sem6/iot-applications.pdf" },
+        { name: "Blockchain Technology", pdfUrl: "/pdfs/bcs/sem6/blockchain.pdf" },
+        { name: "Project Work", pdfUrl: "/pdfs/bcs/sem6/project-work.pdf" },
+        { name: "Elective-II", pdfUrl: "/pdfs/bcs/sem6/elective-2.pdf" }
+      ]
+    }
+  ];
+
+  return (
+    <DepartmentCard
+      title="BCS Course"
+      subtitle="Bachelor of Computer Science"
+      semesters={semesters}
+    />
+  );
+};
+
+
 
 // ---------------------------------------------------------------------
 //             REUSABLE TEMPLATE FOR ALL DEPARTMENT CARDS
@@ -420,7 +507,7 @@ const DepartmentCard = ({ title, subtitle, semesters }) => {
   return (
     <div className="w-full h-full">
       {/* Header */}
-      <div className="bg-gradient-to-br from-orange-500 via-orange-600 to-orange-700 rounded-t-3xl p-6 shadow-xl">
+      <div className="bg-linear-to-br from-orange-500 via-orange-600 to-orange-700 rounded-t-3xl p-6 shadow-xl">
         <div className="flex items-center gap-4">
           <div className="bg-white p-3 rounded-2xl shadow-lg">
             <BookOpen className="w-7 h-7 text-orange-600" />
@@ -448,7 +535,7 @@ const DepartmentCard = ({ title, subtitle, semesters }) => {
               >
                 <button
                   onClick={() => toggleSemester(semester.id)}
-                  className="w-full flex items-center justify-between bg-gradient-to-r from-gray-50 to-orange-50 hover:from-orange-50 hover:to-orange-100 transition-all duration-300 px-5 py-4 rounded-2xl"
+                  className="w-full flex items-center justify-between bg-linear-to-r from-gray-50 to-orange-50 hover:from-orange-50 hover:to-orange-100 transition-all duration-300 px-5 py-4 rounded-2xl"
                 >
                   <div className="flex items-center gap-3">
                     <span className="bg-orange-600 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-md">
@@ -478,7 +565,7 @@ const DepartmentCard = ({ title, subtitle, semesters }) => {
                           key={index}
                           className="flex items-start gap-3 text-sm bg-white rounded-xl p-4 hover:shadow-md transition-all duration-200 border border-gray-100"
                         >
-                          <FileText className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" />
+                          <FileText className="w-5 h-5 text-orange-600 mt-0.5 shrink-0" />
                           <a
                             href={subject.pdfUrl}
                             target="_blank"
@@ -516,7 +603,7 @@ const DepartmentCard = ({ title, subtitle, semesters }) => {
 // ---------------------------------------------------------------------
 export default function Home() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-orange-100 py-12 px-6">
+    <div className="min-h-screen bg-linear-to-br from-orange-50 via-white to-orange-100 py-12 px-6">
       <div className="max-w-7xl mx-auto">
         {/* Page Title - Hero Style */}
         <div className="text-center mb-12">
@@ -539,10 +626,11 @@ export default function Home() {
           <BscClsDepartment />
           <MicrobiologyDepartment />
           <FashionDesignDepartment />
+          <BCSDepartment />
         </div>
-
+-
         {/* MSC CS Centered */}
-        <div className="flex justify-center">
+        <div className="flex justify-right">
           <div className="w-full md:w-1/2 md:px-4">
             <MscCsDepartment />
           </div>

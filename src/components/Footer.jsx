@@ -2,7 +2,7 @@ import React from "react";
 
 const Footer = () => {
   return (
-    <footer className="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 text-gray-700 py-16 mt-16">
+    <footer className="bg-linear-to-br from-blue-50 via-indigo-50 to-purple-50 text-gray-700 py-16 mt-16">
       <div className="max-w-7xl mx-auto px-6">
         
         {/* Main Footer Content */}
