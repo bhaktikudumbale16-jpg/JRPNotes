@@ -10,6 +10,11 @@ const noteSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  pdfFile: {
+  type: String,
+  required: false
+},
+
   description: {
     type: String,
     required: true
