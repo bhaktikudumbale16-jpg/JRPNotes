@@ -1,58 +1,48 @@
-import { Routes, Route, useLocation } from "react-router-dom";
 
-import Navbar from "./components/Navbar";
-import Home from "./components/Home";
-import Footer from "./components/Footer";
-import Hero from "./components/Hero";
-import Slider from "./components/Slider";
-import ContactUs from "./components/ContactUs";
-import TeamMember from "./components/TeamMember";
-import Login from "./components/Login";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import MainLayout from "./layouts/MainLayout";
+import AdminLayout from "./layouts/AdminLayout";
+
+import Home from "./pages/Home";
+import AboutCollege from "./pages/AboutCollege";
+import Departments from "./pages/Departments";
+import SyllabusPracticals from "./pages/SyllabusPracticals";
+import StudyMaterials from "./pages/StudyMaterials";
+import PreviousPapers from "./pages/PreviousPapers";
+import Gallery from "./pages/Gallery";
+import NotFound from "./pages/NotFound";
 
 import AdminDashboard from "./components/AdminDashboard";
-import UserDashboard from "./components/UserDashboard";
+
+import "./App.css";
+
 function App() {
-  const location = useLocation(); // detect current route
-
-  // Hide Navbar & Footer only on login page
-  const hideCommonLayout =
-    location.pathname === "/login" ||
-    location.pathname === "/admin-dashboard" ||
-    location.pathname === "/user-dashboard";
-
   return (
-    <>
-      {/* Navbar hidden on login + dashboards */}
-      {!hideCommonLayout && <Navbar />}
-
+    <BrowserRouter>
       <Routes>
-        {/* Homepage */}
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<AboutCollege />} />
+          <Route path="/departments" element={<Departments />} />
+          <Route path="/syllabus-practicals" element={<SyllabusPracticals />} />
+          <Route path="/study-materials" element={<StudyMaterials />} />
+          <Route path="/previous-papers" element={<PreviousPapers />} />
+          <Route path="/gallery" element={<Gallery />} />
+        </Route>
+
         <Route
-          path="/"
+          path="/admin"
           element={
-            <>
-              <Hero />
-              <Slider />
-              <Home />
-              <ContactUs />
-              <TeamMember />
-            </>
+            <AdminLayout>
+              <AdminDashboard />
+            </AdminLayout>
           }
         />
 
-        {/* Login Page */}
-        <Route path="/login" element={<Login />} />
-
-        {/* Admin Dashboard */}
-        <Route path="/admin-dashboard" element={<AdminDashboard />} />
-
-        {/* User Dashboard */}
-        <Route path="/user-dashboard" element={<UserDashboard />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
-
-      {/* Footer hidden on login + dashboards */}
-      {!hideCommonLayout && <Footer />}
-    </>
+    </BrowserRouter>
   );
 }
 
