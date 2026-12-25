@@ -8,36 +8,121 @@ import Gallery from "./Gallery";
 
 function Home() {
   return (
-    <>
-      {/* Hero Section */}
-      <Hero />
+    <main className="home-page">
+
+      {/* Hero - Existing video background component */}
+      <section className="home-hero">
+        <Hero />
+      </section>
 
       {/* Academic Resources */}
       <HomeSection />
 
-      {/* Departments and Courses */}
-      <section className="container section">
-        <div className="section-heading">
-          <p className="eyebrow">OUR PROGRAMMES</p>
-          <h2>Explore Departments & Courses</h2>
-          <p>Discover our academic programmes and courses.</p>
-        </div>
+      {/* Our Programmes */}
+      <section className="home-programmes section">
+        <div className="container">
 
-        <div className="course-grid">
-          {courses.map((course) => (
-            <CourseCard key={course.id} course={course} />
-          ))}
+          <div className="home-section-heading">
+            <span className="home-eyebrow">
+              ACADEMIC EXCELLENCE
+            </span>
+
+            <h2>
+              Explore Our <span>Programmes</span>
+            </h2>
+
+            <p>
+              Discover academic opportunities designed to
+              build knowledge, skills and confidence.
+            </p>
+          </div>
+
+          <div className="course-grid home-course-grid">
+            {courses.map((course) => (
+              <CourseCard
+                key={course.id}
+                course={course}
+              />
+            ))}
+          </div>
+
         </div>
       </section>
 
-      {/* Latest Announcements */}
-      <section className="container section">
-        <NoticeBoard />
+      {/* Notice Board */}
+      <section className="home-notice-section section">
+        <div className="container">
+
+          <div className="home-section-heading">
+            <span className="home-eyebrow">
+              STAY UPDATED
+            </span>
+
+            <h2>
+              Latest <span>Announcements</span>
+            </h2>
+
+            <p>
+              Stay informed about important academic updates,
+              activities and college announcements.
+            </p>
+          </div>
+
+          <div className="home-notice-card">
+            <NoticeBoard />
+          </div>
+
+        </div>
       </section>
 
       {/* College Gallery */}
-      <Gallery preview={true} />
-    </>
+      <section className="home-gallery-section">
+        <div className="container">
+
+          <div className="home-section-heading">
+            <span className="home-eyebrow">
+              CAMPUS LIFE
+            </span>
+
+            <h2>
+              Moments That <span>Inspire</span>
+            </h2>
+
+            <p>
+              Explore memorable moments, campus activities
+              and events from our college.
+            </p>
+          </div>
+
+        </div>
+
+        <Gallery preview={true} />
+      </section>
+
+      {/* Closing Section */}
+      <section className="home-cta-section">
+        <div className="container home-cta-content">
+
+          <span>YOUR FUTURE STARTS HERE</span>
+
+          <h2>
+            Learn Today. Lead Tomorrow.
+          </h2>
+
+          <p>
+            Take the next step in your academic journey
+            with Mahila B.C.A. Mahavidyalaya, Latur.
+          </p>
+
+          <a href="/study-materials" className="home-cta-button">
+            Explore Study Materials
+            <span>→</span>
+          </a>
+
+        </div>
+      </section>
+
+    </main>
   );
 }
 

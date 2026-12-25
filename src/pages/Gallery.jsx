@@ -44,7 +44,7 @@ function Gallery({ preview = false }) {
 
           <div className="gallery-grid">
             {galleryItems.map((item) => (
-              <figure className="gallery-item" key={item.id}>
+              <figure className={`gallery-item gallery-item-${item.id}`} key={item.id}>
                 <img
                   src={item.image}
                   alt={item.title}

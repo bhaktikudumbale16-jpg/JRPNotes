@@ -27,13 +27,10 @@ function Navbar() {
           onClick={() => setMenuOpen(false)}
         >
           <img
-            src="/college-logo-transparent.png"
-            alt="Mahila BCA Mahavidyalaya Logo"
-            className="brand-logo"
-            onError={(e) => {
-              console.error("Logo not found:", e.currentTarget.src);
-            }}
-          />
+  src="/college-logo-transparent.png"
+  alt="Mahila B.C.A. Mahavidyalaya Logo"
+  className="brand-logo"
+/>
 
           <div className="brand-info">
             <span className="brand-trust">
@@ -83,6 +80,7 @@ function Navbar() {
             Admin
           </Link>
         </nav>
+        
 
       </div>
     </header>

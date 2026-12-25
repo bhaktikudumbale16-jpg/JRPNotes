@@ -13,10 +13,12 @@ function Footer() {
 
         <div>
           <h4>Quick Links</h4>
-          <Link to="/">Home</Link>
-          <Link to="/departments">Departments</Link>
-          <Link to="/study-materials">Study Materials</Link>
-          <Link to="/previous-papers">Previous Papers</Link>
+          <ul className="footer-links">
+            <li><Link to="/">Home</Link></li>
+            <li><Link to="/departments">Departments</Link></li>
+            <li><Link to="/study-materials">Study Materials</Link></li>
+            <li><Link to="/previous-papers">Previous Papers</Link></li>
+          </ul>
         </div>
 
         <div>

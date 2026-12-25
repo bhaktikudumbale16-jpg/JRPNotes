@@ -14,6 +14,7 @@ import Gallery from "./pages/Gallery";
 import NotFound from "./pages/NotFound";
 
 import AdminDashboard from "./components/AdminDashboard";
+import TYBCASemesterV from "./components/TYBCASemesterV";
 
 import "./App.css";
 
@@ -21,16 +22,31 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Main Website */}
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<AboutCollege />} />
           <Route path="/departments" element={<Departments />} />
-          <Route path="/syllabus-practicals" element={<SyllabusPracticals />} />
-          <Route path="/study-materials" element={<StudyMaterials />} />
-          <Route path="/previous-papers" element={<PreviousPapers />} />
+          <Route
+            path="/syllabus-practicals"
+            element={<SyllabusPracticals />}
+          />
+          <Route
+            path="/study-materials"
+            element={<StudyMaterials />}
+          />
+          <Route
+            path="/ty-bca-semester-v"
+            element={<TYBCASemesterV />}
+          />
+          <Route
+            path="/previous-papers"
+            element={<PreviousPapers />}
+          />
           <Route path="/gallery" element={<Gallery />} />
         </Route>
 
+        {/* Admin Panel */}
         <Route
           path="/admin"
           element={
@@ -40,6 +56,7 @@ function App() {
           }
         />
 
+        {/* Not Found */}
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
