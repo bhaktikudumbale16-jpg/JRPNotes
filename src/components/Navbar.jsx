@@ -1,6 +1,12 @@
 
-import { useState } from "react";
-import { NavLink, Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import {
+  NavLink,
+  Link,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
+
 import "../App.css";
 
 const navLinks = [
@@ -14,7 +20,53 @@ const navLinks = [
 ];
 
 function Navbar() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const [isStudentLoggedIn, setIsStudentLoggedIn] = useState(
+    () =>
+      Boolean(localStorage.getItem("token")) &&
+      localStorage.getItem("role") === "student"
+  );
+
+  const closeMenu = () => {
+    setMenuOpen(false);
+  };
+
+  // Update login status after navigation
+  useEffect(() => {
+    const checkLoginStatus = () => {
+      const token = localStorage.getItem("token");
+      const role = localStorage.getItem("role");
+
+      setIsStudentLoggedIn(
+        Boolean(token) && role === "student"
+      );
+    };
+
+    checkLoginStatus();
+
+    window.addEventListener("storage", checkLoginStatus);
+
+    return () => {
+      window.removeEventListener("storage", checkLoginStatus);
+    };
+  }, [location]);
+
+  // Student Logout
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("userName");
+
+    setIsStudentLoggedIn(false);
+    closeMenu();
+
+    navigate("/", { replace: true });
+  };
 
   return (
     <header className="navbar">
@@ -24,13 +76,13 @@ function Navbar() {
         <Link
           to="/"
           className="brand"
-          onClick={() => setMenuOpen(false)}
+          onClick={closeMenu}
         >
           <img
-  src="/college-logo-transparent.png"
-  alt="Mahila B.C.A. Mahavidyalaya Logo"
-  className="brand-logo"
-/>
+            src="/college-logo-transparent.png"
+            alt="Mahila B.C.A. Mahavidyalaya Logo"
+            className="brand-logo"
+          />
 
           <div className="brand-info">
             <span className="brand-trust">
@@ -45,7 +97,7 @@ function Navbar() {
           </div>
         </Link>
 
-        {/* Mobile Menu Button */}
+        {/* Mobile Menu */}
         <button
           type="button"
           className="menu-toggle"
@@ -58,6 +110,7 @@ function Navbar() {
 
         {/* Navigation Links */}
         <nav className={`nav-links ${menuOpen ? "active" : ""}`}>
+
           {navLinks.map((link) => (
             <NavLink
               key={link.path}
@@ -66,22 +119,41 @@ function Navbar() {
               className={({ isActive }) =>
                 `nav-link ${isActive ? "active" : ""}`
               }
-              onClick={() => setMenuOpen(false)}
+              onClick={closeMenu}
             >
               {link.name}
             </NavLink>
           ))}
 
+          {/* Student Login / Logout */}
+          {isStudentLoggedIn ? (
+            <button
+              type="button"
+              className="student-nav-link"
+              onClick={handleLogout}
+            >
+              Student Logout
+            </button>
+          ) : (
+            <Link
+              to="/student/login"
+              className="student-nav-link"
+              onClick={closeMenu}
+            >
+              Student Login
+            </Link>
+          )}
+
+          {/* Admin */}
           <Link
             to="/admin"
             className="admin-link"
-            onClick={() => setMenuOpen(false)}
+            onClick={closeMenu}
           >
             Admin
           </Link>
-        </nav>
-        
 
+        </nav>
       </div>
     </header>
   );

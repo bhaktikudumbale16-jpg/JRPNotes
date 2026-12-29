@@ -1,12 +1,14 @@
 
-import { useEffect, useRef, useState } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import PageHeader from "../components/PageHeader";
 import SearchBar from "../components/SearchBar";
 import ResourceCard from "../components/ResourceCard";
 
 import courses from "../data/courses";
+import { getNotes } from "../services/noteService";
+
 import {
   BookOpen,
   GraduationCap,
@@ -16,15 +18,12 @@ import {
   FileText,
   Library,
   Sparkles,
+  Lock,
 } from "lucide-react";
 
-// Temporary notes data.
-// Connect your backend when it is ready.
-const notes = [];
-
-/* =================================
-   REUSABLE CUSTOM DROPDOWN
-================================= */
+// =================================
+// REUSABLE CUSTOM DROPDOWN
+// =================================
 
 function CustomDropdown({
   label,
@@ -35,7 +34,6 @@ function CustomDropdown({
   icon: Icon,
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef(null);
 
   const selectedOption = options.find(
     (option) => String(option.value) === String(value)
@@ -43,10 +41,7 @@ function CustomDropdown({
 
   useEffect(() => {
     function handleOutsideClick(event) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target)
-      ) {
+      if (!event.target.closest(".premium-dropdown")) {
         setIsOpen(false);
       }
     }
@@ -67,7 +62,7 @@ function CustomDropdown({
   }, []);
 
   return (
-    <div className="premium-dropdown" ref={dropdownRef}>
+    <div className="premium-dropdown">
       <button
         type="button"
         className={`premium-dropdown-trigger ${
@@ -143,9 +138,9 @@ function CustomDropdown({
   );
 }
 
-/* =================================
-   STUDY MATERIALS PAGE
-================================= */
+// =================================
+// STUDY MATERIALS PAGE
+// =================================
 
 function StudyMaterials() {
   const [params] = useSearchParams();
@@ -161,17 +156,79 @@ function StudyMaterials() {
 
   const [search, setSearch] = useState("");
 
-  // Selected course
+  const [notes, setNotes] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const isStudentLoggedIn =
+    Boolean(localStorage.getItem("token")) &&
+    localStorage.getItem("role") === "student";
+
+  // =================================
+  // FETCH PUBLISHED NOTES
+  // =================================
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchPublishedNotes = async () => {
+      if (!isStudentLoggedIn) {
+        setNotes([]);
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await getNotes();
+
+        if (isMounted) {
+          setNotes(response.notes || []);
+        }
+      } catch (err) {
+        console.error("Study Materials Error:", err);
+
+        if (isMounted) {
+          if (err.response?.status === 401) {
+            localStorage.removeItem("token");
+            localStorage.removeItem("role");
+            localStorage.removeItem("userId");
+            localStorage.removeItem("userName");
+          }
+
+          setError(
+            err.response?.data?.message ||
+            "Unable to load study materials."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchPublishedNotes();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isStudentLoggedIn]);
+
+  // =================================
+  // COURSE AND SEMESTER OPTIONS
+  // =================================
+
   const selectedCourse = courses.find(
     (item) => String(item.id) === String(course)
   );
 
-  // Available semesters
   const semesterCount = selectedCourse
     ? selectedCourse.semesters
-    : Math.max(...courses.map((item) => item.semesters));
+    : Math.max(0, ...courses.map((item) => item.semesters));
 
-  // Course dropdown options
   const courseOptions = [
     {
       value: "",
@@ -185,7 +242,6 @@ function StudyMaterials() {
     })),
   ];
 
-  // Semester dropdown options
   const semesterOptions = [
     {
       value: "",
@@ -202,7 +258,10 @@ function StudyMaterials() {
     ),
   ];
 
-  // Dynamic banner
+  // =================================
+  // BANNER CONTENT
+  // =================================
+
   const bannerTitle = selectedCourse
     ? selectedCourse.name
     : "Explore Study Materials";
@@ -211,39 +270,81 @@ function StudyMaterials() {
     ? `Explore ${selectedCourse.name} subject-wise study materials, unit-wise notes, practical resources and question papers.`
     : "Access academic notes, syllabus, practical manuals and examination resources for all programmes.";
 
-  // Filter notes
-  const filtered = notes.filter((note) => {
-    const title = note.title || note.subject || "";
+  // =================================
+  // FILTER NOTES
+  // =================================
 
-    const matchesSearch = title
-      .toLowerCase()
-      .includes(search.toLowerCase());
+  const filtered = useMemo(() => {
+    return notes.filter((note) => {
+      const title = note.title || "";
+      const subjectName = note.subjectId?.name || "";
+      const departmentName = note.departmentId?.name || "";
 
-    const matchesCourse =
-      !course ||
-      String(note.courseId || note.course) === String(course);
+      const searchText = search.trim().toLowerCase();
 
-    const matchesSemester =
-      !semester ||
-      String(note.semester) === String(semester);
+      const matchesSearch =
+        title.toLowerCase().includes(searchText) ||
+        subjectName.toLowerCase().includes(searchText) ||
+        departmentName.toLowerCase().includes(searchText) ||
+        (note.category || "").toLowerCase().includes(searchText);
 
-    return matchesSearch && matchesCourse && matchesSemester;
-  });
+      const courseName = selectedCourse?.name || "";
 
-  // Explore selected course
-  const handleExplore = () => {
-    if (
-      selectedCourse &&
-      String(selectedCourse.id) === "1" &&
-      semester === "5"
-    ) {
-      navigate("/ty-bca-semester-v");
-    } else {
-      alert(
-        "Please select BCA and Semester 5 to explore TY BCA Semester V notes."
+      const matchesCourse =
+        !course ||
+        departmentName.toLowerCase().trim() ===
+          courseName.toLowerCase().trim();
+
+      const matchesSemester =
+        !semester ||
+        String(note.semester) === String(semester);
+
+      return (
+        matchesSearch &&
+        matchesCourse &&
+        matchesSemester &&
+        note.status === "published"
       );
-    }
+    });
+  }, [notes, search, course, semester, selectedCourse]);
+
+  // =================================
+  // EXPLORE NOTES
+  // =================================
+
+  const handleExplore = () => {
+    document
+      .getElementById("study-resources")
+      ?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
   };
+
+  // =================================
+  // STUDENT LOGIN
+  // =================================
+
+  const handleStudentLogin = () => {
+    const query = new URLSearchParams();
+
+    if (course) query.set("course", course);
+    if (semester) query.set("semester", semester);
+
+    const returnPath = `/study-materials${
+      query.toString() ? `?${query.toString()}` : ""
+    }`;
+
+    navigate("/student/login", {
+      state: {
+        from: returnPath,
+      },
+    });
+  };
+
+  // =================================
+  // UI
+  // =================================
 
   return (
     <main className="study-materials-page">
@@ -274,7 +375,7 @@ function StudyMaterials() {
               className="study-banner-button"
               onClick={handleExplore}
             >
-              Explore TY BCA Notes
+              Explore Notes
               <span>→</span>
             </button>
 
@@ -286,7 +387,7 @@ function StudyMaterials() {
           </div>
         </div>
 
-        {/* FILTER SECTION */}
+        {/* COURSE AND SEMESTER FILTERS */}
 
         <div className="study-filter-section">
 
@@ -367,7 +468,10 @@ function StudyMaterials() {
 
         {/* RESOURCE RESULTS */}
 
-        <div className="study-results-section">
+        <div
+          className="study-results-section"
+          id="study-resources"
+        >
 
           <div className="study-results-heading">
             <div>
@@ -379,22 +483,68 @@ function StudyMaterials() {
             </div>
 
             <span className="study-resource-count">
-              {filtered.length} Resources
+              {isStudentLoggedIn
+                ? `${filtered.length} Resources`
+                : "Student Login Required"}
             </span>
           </div>
 
-          {filtered.length > 0 ? (
+          {/* LOGIN REQUIRED */}
+
+          {!isStudentLoggedIn ? (
+            <div className="study-empty-state">
+
+              <div className="study-empty-icon">
+                <Lock size={38} />
+              </div>
+
+              <span className="study-empty-label">
+                STUDENT AUTHENTICATION REQUIRED
+              </span>
+
+              <h3>Login to Access Study Materials</h3>
+
+              <p>
+                Select your course and semester above.
+                Login with your student account to view
+                and download published PDF notes.
+              </p>
+
+              <button
+                type="button"
+                className="study-banner-button"
+                onClick={handleStudentLogin}
+              >
+                Student Login →
+              </button>
+
+            </div>
+          ) : loading ? (
+            <div className="study-empty-state">
+              <h3>Loading Study Materials...</h3>
+              <p>
+                Please wait while we fetch published notes.
+              </p>
+            </div>
+          ) : error ? (
+            <div className="study-empty-state">
+              <h3>Unable to Load Resources</h3>
+              <p>{error}</p>
+
+              <button
+                type="button"
+                className="study-reset-button"
+                onClick={() => window.location.reload()}
+              >
+                Try Again
+              </button>
+            </div>
+          ) : filtered.length > 0 ? (
             <div className="resource-list">
               {filtered.map((note) => (
                 <ResourceCard
-                  key={note._id || note.id}
-                  resource={{
-                    ...note,
-                    fileUrl:
-                      note.fileUrl ||
-                      note.pdfUrl ||
-                      note.file,
-                  }}
+                  key={note._id}
+                  resource={note}
                 />
               ))}
             </div>
@@ -406,16 +556,14 @@ function StudyMaterials() {
               </div>
 
               <span className="study-empty-label">
-                RESOURCES COMING SOON
+                NO PUBLISHED RESOURCES
               </span>
 
-              <h3>
-                Your Learning Library Is Growing!
-              </h3>
+              <h3>Your Learning Library Is Growing!</h3>
 
               <p>
-                Study notes, subject materials and PDF resources
-                will be available here soon.
+                No published notes are currently available
+                for this course or semester.
                 Please check back for updates.
               </p>
 
