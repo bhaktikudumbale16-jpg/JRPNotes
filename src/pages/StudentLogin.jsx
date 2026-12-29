@@ -1,11 +1,5 @@
-
 import React, { useState } from "react";
-import {
-  useNavigate,
-  Link,
-  useLocation,
-} from "react-router-dom";
-
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import api from "../services/api";
 
 function StudentLogin() {
@@ -13,13 +7,15 @@ function StudentLogin() {
   const location = useLocation();
 
   const [formData, setFormData] = useState({
-    email: "",
+    email: location.state?.email || "",
     password: "",
   });
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+
+  const registered = location.state?.registered === true;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -55,236 +51,102 @@ function StudentLogin() {
         throw new Error("Login token was not received.");
       }
 
-      // Only students can access the Study Materials page.
       if (data.role !== "student") {
-        setError(
-          "Access denied. Please use your correct login portal."
-        );
+        setError("Access denied. Please use your correct login portal.");
         return;
       }
 
-      // Save student authentication details.
       localStorage.setItem("token", data.token);
       localStorage.setItem("role", data.role);
       localStorage.setItem("userId", data.userId || "");
       localStorage.setItem("userName", data.name || "");
 
-      // Redirect to the original Study Materials URL.
       const returnPath = location.state?.from;
 
-      const safeReturnPath =
-        typeof returnPath === "string" &&
-        (returnPath === "/study-materials" ||
-          returnPath.startsWith("/study-materials?"))
-          ? returnPath
-          : "/study-materials";
+      const safeReturnPath = typeof returnPath === "string" && (returnPath === "/study-materials" || returnPath.startsWith("/study-materials?")) ? returnPath : "/study-materials";
 
-      navigate(safeReturnPath, {
-        replace: true,
-      });
-
+      navigate(safeReturnPath, { replace: true });
     } catch (err) {
       console.error("Student Login Error:", err);
 
-      setError(
-        err.response?.data?.message ||
-        err.message ||
-        "Login failed. Please try again."
-      );
+      setError(err.response?.data?.message || err.message || "Login failed. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="student-login-page">
+    <div className="relative flex min-h-screen items-center justify-center overflow-y-auto bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 px-4 py-4 font-sans">
+      {/* Background Decorations */}
+      <div className="pointer-events-none absolute -left-32 -top-32 h-72 w-72 rounded-full bg-blue-200/30 blur-3xl" />
 
-      <style>{`
-        * {
-          box-sizing: border-box;
-        }
+      <div className="pointer-events-none absolute -bottom-32 -right-32 h-72 w-72 rounded-full bg-indigo-200/30 blur-3xl" />
 
-        .student-login-page {
-          min-height: 100vh;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 25px;
-          background: linear-gradient(135deg, #eaf1f9, #f7f9fc);
-          font-family: Arial, sans-serif;
-        }
+      {/* Login Card */}
+      <div className="relative z-10 my-auto w-full max-w-[420px] animate-[login-enter_450ms_ease-out] rounded-2xl border border-white/80 bg-white p-6 shadow-[0_20px_60px_rgba(30,64,175,0.10)] sm:p-7">
+        {/* Logo */}
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-2xl shadow-sm">🎓</div>
 
-        .student-login-card {
-          width: 100%;
-          max-width: 430px;
-          background: #ffffff;
-          padding: 42px 38px;
-          border-radius: 18px;
-          box-shadow: 0 15px 45px rgba(20, 54, 88, 0.12);
-        }
+        {/* Heading */}
+        <div className="mb-5">
+          <span className="mb-2 inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-800">Student Portal</span>
 
-        .student-login-icon {
-          width: 65px;
-          height: 65px;
-          border-radius: 16px;
-          background: #e9f2fb;
-          color: #174b7a;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 30px;
-          margin-bottom: 22px;
-        }
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Welcome Back!</h1>
 
-        .student-login-card h1 {
-          color: #163d63;
-          font-size: 27px;
-          margin: 0 0 9px;
-        }
+          <p className="mt-1 text-sm text-slate-500">Sign in to your JRPNotes account.</p>
+        </div>
 
-        .student-login-subtitle {
-          color: #718096;
-          font-size: 14px;
-          line-height: 1.6;
-          margin-bottom: 30px;
-        }
+        {/* Registration Success */}
+        {registered && (
+          <div className="mb-4 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2.5 text-xs text-green-800" role="status">
+            <span className="text-base">✓</span>
+            <span className="font-semibold">Account created successfully! Please log in.</span>
+          </div>
+        )}
 
-        .student-form-group {
-          margin-bottom: 20px;
-        }
+        {/* Login Form */}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Email */}
+          <div>
+            <label htmlFor="email" className="mb-1.5 block text-sm font-semibold text-slate-700">
+              Email Address
+            </label>
 
-        .student-form-group label {
-          display: block;
-          color: #34445a;
-          font-size: 13px;
-          font-weight: 600;
-          margin-bottom: 9px;
-        }
+            <div className="relative">
+              <input
+                id="email"
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                value={formData.email}
+                onChange={handleChange}
+                autoComplete="username"
+                required
+                className="h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 pr-11 text-sm text-slate-800 outline-none transition-all duration-200 placeholder:text-slate-400 hover:border-blue-300 focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              />
 
-        .student-form-group input {
-          width: 100%;
-          padding: 14px;
-          border: 1px solid #dce3ec;
-          border-radius: 9px;
-          outline: none;
-          font-size: 14px;
-          transition: 0.2s;
-        }
-
-        .student-form-group input:focus {
-          border-color: #24649b;
-          box-shadow: 0 0 0 3px rgba(36, 100, 155, 0.1);
-        }
-
-        .student-password-wrapper {
-          position: relative;
-        }
-
-        .student-password-wrapper input {
-          padding-right: 65px;
-        }
-
-        .student-password-toggle {
-          position: absolute;
-          right: 12px;
-          top: 50%;
-          transform: translateY(-50%);
-          border: none;
-          background: transparent;
-          color: #24649b;
-          cursor: pointer;
-          font-size: 12px;
-          font-weight: 600;
-        }
-
-        .student-login-error {
-          background: #fff0ef;
-          color: #b42318;
-          padding: 12px;
-          border-radius: 8px;
-          font-size: 13px;
-          margin-bottom: 18px;
-        }
-
-        .student-login-button {
-          width: 100%;
-          padding: 15px;
-          background: #174b7a;
-          color: white;
-          border: none;
-          border-radius: 9px;
-          font-size: 15px;
-          font-weight: 600;
-          cursor: pointer;
-          transition: 0.2s;
-          margin-top: 5px;
-        }
-
-        .student-login-button:hover {
-          background: #10375c;
-        }
-
-        .student-login-button:disabled {
-          opacity: 0.65;
-          cursor: not-allowed;
-        }
-
-        .student-login-footer {
-          text-align: center;
-          margin-top: 25px;
-          font-size: 13px;
-          color: #718096;
-        }
-
-        .student-login-footer a {
-          color: #174b7a;
-          text-decoration: none;
-          font-weight: 600;
-        }
-
-        .student-login-footer a:hover {
-          text-decoration: underline;
-        }
-
-        @media (max-width: 480px) {
-          .student-login-card {
-            padding: 32px 23px;
-          }
-        }
-      `}</style>
-
-      <div className="student-login-card">
-
-        <div className="student-login-icon">🎓</div>
-
-        <h1>Student Login</h1>
-
-        <p className="student-login-subtitle">
-          Welcome back! Login to access your college
-          notes and study materials.
-        </p>
-
-        <form onSubmit={handleSubmit}>
-
-          <div className="student-form-group">
-            <label htmlFor="email">Email Address</label>
-
-            <input
-              id="email"
-              type="email"
-              name="email"
-              placeholder="Enter your email"
-              value={formData.email}
-              onChange={handleChange}
-              autoComplete="username"
-              required
-            />
+              <svg
+                className="absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                aria-hidden="true"
+              >
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m3 7 9 6 9-6" />
+              </svg>
+            </div>
           </div>
 
-          <div className="student-form-group">
-            <label htmlFor="password">Password</label>
+          {/* Password */}
+          <div>
+            <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-slate-700">
+              Password
+            </label>
 
-            <div className="student-password-wrapper">
+            <div className="relative">
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
@@ -294,45 +156,107 @@ function StudentLogin() {
                 onChange={handleChange}
                 autoComplete="current-password"
                 required
+                className="h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 pr-20 text-sm text-slate-800 outline-none transition-all duration-200 placeholder:text-slate-400 hover:border-blue-300 focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-100"
               />
 
               <button
                 type="button"
-                className="student-password-toggle"
-                onClick={() =>
-                  setShowPassword((prev) => !prev)
-                }
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-blue-700 transition-colors hover:text-blue-950"
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? "HIDE" : "SHOW"}
               </button>
             </div>
           </div>
 
+          {/* Error */}
           {error && (
-            <div className="student-login-error" role="alert">
+            <div className="flex items-center gap-2 rounded-lg border border-red-100 bg-red-50 px-3 py-2.5 text-xs text-red-700" role="alert">
+              <span className="font-bold">!</span>
               {error}
             </div>
           )}
 
+          {/* Login Button */}
           <button
             type="submit"
-            className="student-login-button"
             disabled={loading}
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-blue-900 px-4 text-sm font-bold text-white shadow-md shadow-blue-900/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-blue-950 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
           >
-            {loading
-              ? "Logging in..."
-              : "Login to Student Portal"}
+            {loading ? (
+              <>
+                <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+                </svg>
+                Logging in...
+              </>
+            ) : (
+              <>
+                Login to Student Portal
+                <span>→</span>
+              </>
+            )}
           </button>
-
         </form>
 
-        <div className="student-login-footer">
-          <Link to="/">
-            ← Back to College Website
-          </Link>
-        </div>
+        {/* Compact Registration Link */}
+        <div className="mt-5 border-t border-slate-100 pt-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-center">
+            <span className="text-xs font-medium text-slate-500">New student?</span>
 
+            <Link
+              to="/student/register"
+              className="group inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-bold text-blue-900 transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-400 hover:bg-blue-100 hover:shadow-md"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-500 opacity-75" />
+                <span className="relative h-2 w-2 rounded-full bg-blue-700" />
+              </span>
+              Create Student Account
+              <svg
+                className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </Link>
+          </div>
+
+          {/* Back Link */}
+          <div className="mt-4 text-center">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition-colors hover:text-blue-800">
+              ← Back to College Website
+            </Link>
+          </div>
+        </div>
       </div>
+
+      {/* Entrance Animation */}
+      <style>{`
+        @keyframes login-enter {
+          from {
+            opacity: 0;
+            transform: translateY(12px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }
